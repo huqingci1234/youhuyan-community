@@ -2,6 +2,9 @@ name: Prepare MyBB 1.8.41 source
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - mybb-migration
 
 permissions:
   contents: write
