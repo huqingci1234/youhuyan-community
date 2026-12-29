@@ -1,0 +1,55 @@
+name: Import Xiuno BBS upstream source
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: xiuno-source-import
+  cancel-in-progress: false
+
+jobs:
+  import-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Youhuyan Community
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download upstream source
+        run: |
+          git clone --depth 1 --branch main https://github.com/NextLNMP/xiunobbs.git /tmp/xiunobbs
+
+      - name: Copy source while preserving project automation
+        run: |
+          rsync -a --exclude='.git/' --exclude='.github/' /tmp/xiunobbs/ ./
+          cat > YOUHUYAN.md <<'EOF'
+          # 尤湖沿社区
+
+          本仓库以 Xiuno BBS 5.0 社区延续版为技术基线，后续将进行独立品牌定制、安全审查、功能完善和部署适配。
+
+          - 上游项目：https://github.com/NextLNMP/xiunobbs
+          - 上游分支：main
+          - 本次导入基线提交：8f568e385c95cc3c69834da2467f912a8a606650
+          - 许可证：MIT；原作者及延续开发者版权声明保留于 LICENSE.txt。
+          - 本项目不复制卓聚社区的帖子、用户、附件、图片或数据库内容。
+
+          本文件用于记录尤湖沿社区的项目定位；上游 README 和 LICENSE 保留原样。
+          EOF
+
+      - name: Commit imported source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes to import."
+          else
+            git commit -m "chore: import Xiuno BBS 5.0 upstream source"
+            git push origin HEAD:main
+          fi
