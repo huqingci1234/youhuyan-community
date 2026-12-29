@@ -1,8 +1,6 @@
 name: Import Xiuno BBS upstream source
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -25,7 +23,7 @@ jobs:
         run: |
           git clone --depth 1 --branch main https://github.com/NextLNMP/xiunobbs.git /tmp/xiunobbs
 
-      - name: Copy source while preserving project automation
+      - name: Copy upstream files
         run: |
           rsync -a --exclude='.git/' --exclude='.github/' /tmp/xiunobbs/ ./
           cat > YOUHUYAN.md <<'EOF'
@@ -50,6 +48,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No source changes to import."
           else
-            git commit -m "chore: import Xiuno BBS 5.0 upstream source"
+            git commit -m "chore: import Xiuno BBS upstream source"
             git push origin HEAD:main
           fi
